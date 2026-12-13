@@ -1,21 +1,27 @@
 ---
 name: kickoff
-description: Use when the user types /kickoff to start a fresh session after a wrap-up — re-orients from the latest handoff doc and threads board, states understanding, and waits for confirmation before any work.
+description: Use when the user types /kickoff to start a fresh session after a wrap-up — re-orients from the latest handoff doc and threads board, states understanding, and waits for confirmation before any work, unless an active autorelay run's marker pre-confirms the session.
 user-invocable: true
 disable-model-invocation: true
 ---
 
 # kickoff
 
-Newest handoff docs (most recent first): !`ls -1 docs/superpowers/plans/*handoff*.md docs/plans/*handoff*.md 2>/dev/null | sort -r | head -3`
+Newest handoff docs (most recent first): !`ls -1 docs/superpowers/plans/*handoff*.md docs/plans/*handoff*.md 2>/dev/null | sort -r | head -3; true`
 
-Current threads board: !`THREADS_BOARD_PLAIN=1 python3 ~/.claude/skills/project-threads/scripts/threads-board.py 2>/dev/null`
+Per-lane handoffs at the repo root (if any, with this checkout's lane): !`ls -1 SESSION_HANDOFF_*.md 2>/dev/null; cat .claude/agent-identity 2>/dev/null; true`
+
+Current threads board: !`THREADS_BOARD_PLAIN=1 python3 ~/.claude/skills/project-threads/scripts/threads-board.py 2>/dev/null; true`
+
+Autorelay marker (present only while an autorelay run is active): !`cat .claude/autorelay/ARMED.md 2>/dev/null; true`
 
 ## Purpose
 
 A fresh session has zero working memory; this skill loads the load-bearing state deterministically and proves it loaded correctly before touching anything.
 
 ## Steps
+
+0. **Per-lane handoffs win.** If `SESSION_HANDOFF_*.md` files are listed above, the lane's file (matched to `agent-identity`, e.g. `speakey-web` → `SESSION_HANDOFF_WEB.md`) is the handoff; ignore the dated list. Its `Session: <lane>-NN` line is that lane's counter (`web-01` → this is `web-02`).
 
 1. **Announce your sources first** — name the handoff file you are about to read (the newest from the injected list above) in your first sentence, **and the session number**: the handoff's `Session: sN` line (or its kickoff section's `Starting s<N+1>`) makes this session `s<N+1>` — say so ("this is s216"). If the handoff carries no session number, note once that this project isn't numbering sessions yet and the next wrap-up can seed the counter (per-project convention, owned by `wrap-up`) — don't block on it. If no handoff was found, say so plainly and ask what to read — never guess or substitute other docs silently.
 2. **Read that handoff in full, then branch on its final section:**
@@ -33,6 +39,7 @@ A fresh session has zero working memory; this skill loads the load-bearing state
    - The load-bearing locks / conventions / directives that govern the work.
    - Any cross-cutting state that's easy to forget (deferred directives, prod scope, frozen test benches, etc.).
 4. **Wait for the user's confirmation before doing anything else.** Non-negotiable — the user is the gate for a session with no working memory. Do not start work, propose plans, or open files beyond step 2's list until confirmed.
+   **Autorelay exception.** When the autorelay marker above has content, Kyle has pre-confirmed this session: state your understanding, then follow the marker's rules without waiting. With the marker absent or empty, this step holds as written.
 
 ## Anti-patterns
 
