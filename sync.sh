@@ -5,7 +5,13 @@ cd "$(dirname "$0")"
 while read -r s; do
   [ -n "$s" ] || continue
   rm -rf "./$s"
-  rsync -a --exclude '__pycache__' --exclude '*.pyc' "$HOME/.claude/skills/$s/" "./$s/"
+  if command -v rsync >/dev/null; then
+    rsync -a --exclude '__pycache__' --exclude '*.pyc' "$HOME/.claude/skills/$s/" "./$s/"
+  else
+    # Git Bash on Windows ships without rsync: plain copy, then drop the same excludes.
+    cp -R "$HOME/.claude/skills/$s" "./$s"
+    find "./$s" \( -name '__pycache__' -prune -o -name '*.pyc' \) -exec rm -rf {} +
+  fi
 done < SKILLS
 git add -A
 git diff --cached --quiet && { echo "skillz: nothing changed"; exit 0; }

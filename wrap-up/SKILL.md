@@ -6,6 +6,34 @@ user-invocable: true
 
 # Session Wrap-Up
 
+Working directory: !`pwd`
+Home directory: !`cd ~ && pwd`
+Machine: !`hostname`
+
+**First, pick the mode.** If the working directory above is the home directory, run **Home-directory mode** (next section) and skip everything after it. If the injected lines are empty, compare the session's primary working directory with the user's home directory yourself. Any other directory gets the full project wrap-up below.
+
+## Home-directory mode
+
+Sessions started in the home directory are one-off jobs: setting up the machine, installing tools, editing global config, quick questions. No body of work carries into the next session, so there is nothing to hand off. What is worth keeping is a record of what each session did to this machine and why, so a later question like "why is this file here?" has an answer.
+
+**Skip:** the handoff doc, handoff index, kickoff prompt, thread tracker, roadmap, CLAUDE.md Current state slot, canonical-docs passes and doc commits. Run these steps instead:
+
+1. **Scan the session.** There is no git history to read here, so work from session memory. Note the purpose, what was done, every change to the machine (software installed or removed, config files written or edited, with their paths, settings, scheduled tasks, services) and anything left unfinished.
+2. **Number the session.** The log is `~/.claude/session-log.md`. This session's number is the newest entry's `hNNN` plus one, zero-padded to three digits. With no log yet, create it and start at `h001`. Home-directory sessions use their own `h` counter, separate from any project's `s` counter.
+3. **Write the log entry.** The newest entry goes first, directly under the `## Open loose ends` section. Keep it to about 120 words:
+
+   ```markdown
+   ## h001 · 2026-12-16 · <purpose in a few words>
+   - Did: <what was done, one or two lines>
+   - Machine changes: <each change with its path; "none" if none>
+   - Loose ends: <anything unfinished; "none" if none>
+   ```
+
+   Keep `## Open loose ends` at the top of the file. It holds one bullet per open item, each tagged with the session that raised it (`(h001)`). Add this session's loose ends, and remove any that this session finished.
+4. **Sync memory.** Auto-memory gets only durable lessons and preferences, as usual, each with its second-brain twin per the Memory Sync Rule. Also record machine changes that would help set up another machine or explain this one later, in the second brain (`add_research`), tagged with the machine name above and `machine-setup`. Routine one-off work needs no memory write; the log entry is enough.
+5. **Sweep background residue.** Step 9.5 below applies unchanged.
+6. **Report.** In a few lines: the log entry as written, any memory writes, the open loose ends, then "safe to end session". If the session did substantial work inside a project repo, say so, and suggest running `/wrap-up` from that project too.
+
 ## Overview
 
 At session end, memory and docs drift from reality: CLAUDE.md describes refactored-away layouts, the roadmap says "in progress" for shipped work, one memory store gets updated and the other doesn't. The next session reads stale context and proposes stale plans. This skill is the sync pass that prevents that.
